@@ -5,7 +5,11 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 public class AppConfig {
 
@@ -23,6 +27,35 @@ public class AppConfig {
         } catch (IOException ex) {
             logger.error("Erreur lors du chargement de la configuration", ex);
             throw new RuntimeException(ex);
+        }
+    }
+
+    /**
+     * Parse la propriété 'sync.mappings' et la retourne sous forme de Map.
+     * La clé de la Map est le rôle Keycloak, la valeur est le groupe GitLab.
+     * @return Une Map des mappings à synchroniser.
+     */
+    public Map<String, String> getMappings() {
+        String mappingsProperty = getProperty("sync.mappings");
+        if (mappingsProperty == null || mappingsProperty.trim().isEmpty()) {
+            logger.warn("Aucun mapping défini dans la propriété 'sync.mappings'. Aucune synchronisation ne sera effectuée.");
+            return Collections.emptyMap();
+        }
+
+        try {
+            // Sépare les paires par la virgule, puis chaque paire par les deux-points.
+            return Arrays.stream(mappingsProperty.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .map(pair -> pair.split(":"))
+                    .filter(parts -> parts.length == 2)
+                    .collect(Collectors.toMap(
+                            parts -> parts[0].trim(), // Clé = rôle Keycloak
+                            parts -> parts[1].trim()  // Valeur = groupe GitLab
+                    ));
+        } catch (Exception e) {
+            logger.error("Erreur lors du parsing de la propriété 'sync.mappings'. Vérifiez le format. Il doit être 'role1:group1,role2:group2'.", e);
+            return Collections.emptyMap();
         }
     }
 
