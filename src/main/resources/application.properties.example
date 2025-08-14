@@ -1,0 +1,14 @@
+# Keycloak Configuration
+keycloak.url=https://keycloack.bandesoft.com:8443
+keycloak.realm=gitlab-realm
+keycloak.client_id=gitlab-sync-service
+keycloak.client_secret=
+
+# GitLab Configuration
+gitlab.url=http://135.181.255.229
+gitlab.private_token=
+target.gitlab_group_path=testers
+target.keycloak_role_name=testers
+
+# Sync Configuration
+sync.interval_minutes=1
